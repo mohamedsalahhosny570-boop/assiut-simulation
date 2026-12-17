@@ -1,7 +1,7 @@
 """Assiut Smart Pandemic Simulation (BAS221). Run this file: the browser opens.
 Ch.2 distributions, Ch.3 M/M/c FIFO queue, Ch.4 periodic-review inventory.
 All numbers are illustrative, not real health data."""
-import heapq, json, math, random, webbrowser
+import heapq, json, math, os, random, webbrowser
 from collections import deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -249,7 +249,11 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8050), Handler)
-    print("Open http://127.0.0.1:8050  (Ctrl+C to stop)")
-    webbrowser.open("http://127.0.0.1:8050")
+    online = "PORT" in os.environ                  # set by the hosting service
+    host = "0.0.0.0" if online else "127.0.0.1"
+    port = int(os.environ.get("PORT", 8050))
+    server = HTTPServer((host, port), Handler)
+    print(f"Running on port {port}  (Ctrl+C to stop)")
+    if not online:
+        webbrowser.open(f"http://127.0.0.1:{port}")
     server.serve_forever()
